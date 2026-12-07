@@ -51,6 +51,9 @@ Last updated: 2025-10-09
   
 ## Demo 
 
+> [!WARNING]
+> The notebook and LangChain/SynapseML snippets are historical illustrations, not a tested current setup. Library APIs, versions, deployment names, and model availability change. Validate dependencies and examples in a disposable environment. Use an approved secret store or identity-based authentication; do not put real API keys in notebooks or source control. Sending documents to external models or URLs requires data-handling approval.
+
 Tools in practice:
 
 | **Tool**     | **Description**|
@@ -86,18 +89,18 @@ Tools in practice:
    - Open your web browser and navigate to the Microsoft Fabric portal.
    - Sign in with your Azure credentials.
 2. **Select Your Workspace**: From the Microsoft Fabric home page, select the workspace where you want to configure SynapseML.
-3. **Create a New Cluster**:
-   - Within the **Data Science** component, you should find options to create a new cluster.
+3. **Choose a Fabric Spark environment**:
+   - Configure an environment and attach it to the notebook as appropriate. Fabric manages Spark sessions; the historical cluster screenshots below may show a different experience.
         
        <img width="182" alt="image" src="https://github.com/user-attachments/assets/1763b8a0-e3ff-4ae7-adc9-413f0eb454f3">
 
-   - Follow the prompts to configure and create your cluster, specifying the details such as cluster name, region, node size, and node count.
+   - Review the workspace Spark settings, runtime, capacity, and environment configuration.
 
        <img width="550" alt="image" src="https://github.com/user-attachments/assets/6cf15794-27cb-4ee9-af66-ac236b14de1e">
 
        <img width="550" alt="image" src="https://github.com/user-attachments/assets/63e07b66-48f1-4d99-8f2d-615a25dd10ee">
 
-4. **Install SynapseML on Your Cluster**: Configure your cluster to include the SynapseML package.
+4. **Check SynapseML availability**: Check the chosen runtime's built-in libraries before adding packages to the [Fabric environment](https://learn.microsoft.com/en-us/fabric/data-engineering/environment-manage-library).
 
    <img width="550" alt="image" src="https://github.com/user-attachments/assets/a2243d3a-17f2-456b-829c-06c22f8ab7b7">
 
@@ -127,7 +130,7 @@ Tools in practice:
           - langchain==0.3.4
           - langchain_community==0.3.4
           - openai==1.53.0
-          - langchain.openai==0.2.4
+          - langchain-openai==0.2.4
     ```
 
 ### Configure Azure OpenAI Service
@@ -135,7 +138,7 @@ Tools in practice:
 > [!NOTE]
 > Click [here](./src/fabric-llms-overview_sample.ipynb) to see all notebook
 
-1. **Set Up API Keys**: Ensure you have the API key and endpoint URL for your deployed model. Set these as environment variables
+1. **Configure authentication and deployment**: The following values are placeholders from a historical example. Use an approved secret store or supported identity-based authentication, select a supported API version and deployed model, and do not save credentials in notebook code.
 
     <img width="550" alt="image" src="https://github.com/user-attachments/assets/a2eb24bf-7279-4f4e-be00-408dbbd82600">
     
@@ -192,7 +195,7 @@ Tools in practice:
     print(ai_msg)
      ```
 
-Make sure to replace `"your_openai_api_key"`, `"https://your_openai_api_base/"`, `"your_deployment_name"`, and `"your_model_name"` with your actual API key, base URL, deployment name, and model name from your Azure OpenAI instance. This example demonstrates how to configure and use an existing Azure OpenAI instance in Microsoft Fabric. 
+Configure the endpoint, supported API version, and deployment name according to the current client library. Provide credentials securely rather than pasting keys into the notebook. The historical snippets may require updates to work with current library releases.
 
 ### Basic Usage of LangChain Transformer
 

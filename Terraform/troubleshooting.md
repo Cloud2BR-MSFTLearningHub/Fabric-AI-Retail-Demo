@@ -76,17 +76,7 @@ At line:1 char:1
 
 2. Add the directory to your system's PATH:
   
-      > By command line: <br/> `Assuming you have moved terraform.exe to C:\terraform, you can add this directory to the PATH using the following command`
-      
-      ```
-      setx PATH "%PATH%;C:\terraform"
-      ```
-    
-    
-      <img width="550" alt="image" src="https://github.com/user-attachments/assets/dd5fc584-e6b6-4922-a8cd-38a55afb99b1" />
-    
-      
-      > By GUI:
+      > Use the GUI to add the directory; avoid rewriting the entire PATH with `setx`, which can truncate long values.
       - Open the Start menu and search for `Environment Variables`.
       - Click on `Edit the system environment variables`
       

@@ -31,13 +31,13 @@ terraform plan -var-file terraform.tfvars
 terraform apply -var-file terraform.tfvars
 ```
 
-The current Terraform source creates a resource group, storage account/container, SQL Server/database, Fabric capacity, and Fabric workspace. It obtains the current client identity and makes that identity or configured UPNs capacity administrators.
+The historical Terraform source attempts to create a resource group, storage account/container, SQL Server/database, Fabric capacity, and Fabric workspace. Its provider versions and identity assumptions require validation; the user lookup assumes a user identity and the SQL wait step uses PowerShell. Configured administrator UPNs and the current identity are used for capacity administration.
 
 ## Pre-flight checks
 
 - Confirm you have a suitable Azure subscription, Fabric licensing/capacity plan, and the necessary tenant permissions.
 - Review the exact capacity SKU, region availability, administrator identities, and all resource names in `terraform.tfvars`.
-- Do not commit environment-specific secrets or values. Use an approved secret-management and CI/CD strategy for real deployments.
+- Do not commit environment-specific secrets or values. Sensitive Terraform inputs can still be stored in state; use an approved, separately bootstrapped secure backend and secret-management strategy.
 - Review network exposure, firewall, private endpoint, backup, retention, monitoring, and cost controls before connecting retail data.
 - Plan the shutdown or deletion path before the workshop begins; pause or remove billable capacity when it is no longer needed.
 

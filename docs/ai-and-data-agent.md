@@ -23,14 +23,14 @@ flowchart TB
 
 ## Data Agent readiness checklist
 
-- Confirm the required tenant setting and current preview or feature eligibility in the official documentation.
+- Confirm the required tenant settings, licensing, regional availability, and feature-specific eligibility in the official documentation.
 - Use a workspace assigned to suitable Fabric capacity and supply at least one supported, populated data source.
 - Restrict the agent's data scope to approved tables, models, or databases; do not assume a natural-language layer changes underlying permissions.
 - Create representative retail questions, expected answers, and review criteria before exposing the experience to broader users.
 - Keep sensitive data, harmful prompts, overbroad instructions, and unsupported actions out of the initial pilot.
 
 !!! warning
-    Data Agent and connected AI features can be preview or capacity-dependent. Verify current prerequisites and limitations in [Fabric Data Agent documentation](https://learn.microsoft.com/fabric/data-science/how-to-create-data-agent) before implementation.
+    Fabric data agents are generally available in the Fabric portal; individual integrations or features may be preview or capacity-dependent. Verify current prerequisites and limitations in [Fabric Data Agent documentation](https://learn.microsoft.com/fabric/data-science/concept-data-agent) before implementation.
 
 ## Explore further
 

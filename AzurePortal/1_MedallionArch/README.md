@@ -43,7 +43,7 @@ Last updated: 2025-10-09
 | **Gold Layer** | This layer contains curated and aggregated data that is ready for consumption by business intelligence and reporting tools. The data in the Gold layer is highly structured and optimized for performance. |
 
 > [!NOTE]
-> This demo will be created step by step. Please note that Microsoft Fabric already assists by setting up the medallion flow for you.
+> This demo builds the medallion flow step by step. Fabric provides the building blocks, but the layers, transformations, and orchestration must be configured for the workload.
 
 > [!IMPORTANT]
 > If you are not able to see the `auto-create report` option neither `copilot` be aware you need to enable AI features in your tenant, click [here](https://github.com/brown9804/MicrosoftCloudEssentialsHub/blob/main/0_Azure/2_AzureAnalytics/0_Fabric/demos/6_PBiCopilot.md#tenant-configuration) to see how.
@@ -146,12 +146,10 @@ VALUES
 https://github.com/user-attachments/assets/357184bf-cc49-4311-84d4-6369514b3366
 
 > [!IMPORTANT]
-> Besides using Data pipelines to bring your SQL information, you can also leverage Microsoft Fabric's mirrored SQL capability. This feature allows you to create a mirrored copy of your SQL database, improving data availability, reliability, and disaster recovery. By maintaining a synchronized copy of your database in a different location, it ensures that your data is always accessible, even in the event of a failure or outage.
+> In addition to pipelines, consider [Fabric mirroring](https://learn.microsoft.com/en-us/fabric/mirroring/overview) for supported SQL sources. Mirroring replicates data to OneLake for analytics; replication can lag, and it is not a substitute for source backups, recovery, or a disaster recovery plan.
 
 > [!NOTE]
-> `The mirroring process can involve both inbound and outbound connections`. Inbound connections refer to data coming into Azure from external sources, such as an on-premises SQL database being mirrored in Azure. Outbound connections, on the other hand, refer to data going out from Azure to external destinations, like mirroring an Azure SQL database to Microsoft Fabric. This setup allows for seamless data flow and integration across different platforms, ensuring data consistency and availability. <br/> <br/>
-> `For example, both Azure SQL Database and Microsoft Fabric are Microsoft products. However, the concept of outbound connections still applies because the data is moving from one service (Azure SQL Database) to another service (Microsoft Fabric), even though they are both within the Microsoft ecosystem. This movement of data is considered outbound because it is leaving the Azure SQL Database environment and entering the Microsoft Fabric environment`. <br/> <br/>
-> Under the Zero Trust Architecture, both inbound and outbound connections are treated with the same level of scrutiny and security protocols. This means that whether the connection is inbound or outbound, it is subject to strict verification processes to ensure it is safe and authorized. Key principles of Zero Trust include verification of every access request, least privilege access, continuous monitoring, and micro-segmentation. By applying these principles, Azure ensures that both inbound and outbound connections are secure, reducing the risk of unauthorized access and data breaches.
+> Review the source-specific connectivity, firewall, identity, and permissions requirements for the selected mirroring scenario; traffic direction and network configuration depend on the source and architecture. Apply least privilege and monitor access.
 
 
 https://github.com/user-attachments/assets/2a64762a-f120-4448-b0fb-7a49f4d1bedb
@@ -248,8 +246,7 @@ https://github.com/user-attachments/assets/2a64762a-f120-4448-b0fb-7a49f4d1bedb
 ### Step 5: Set Up Pipelines for Orchestration
 1. **Create Pipelines**: Create pipelines to automate the movement of data from the Bronze layer to the Silver layer, and from the Silver layer to the Gold layer.
    - In Data Factory, create a new pipeline.
-   - Add a copy activity to move data from the `raw_Bronze` lakehouse to the `cleansed_Silver` lakehouse.
-   - Add another copy activity to move data from the `cleansed_Silver` lakehouse to the `curated_Gold` lakehouse.
+   - Add notebook activities to execute the Bronze-to-Silver and Silver-to-Gold transformations in sequence. A copy activity moves data but does not execute the transformation logic shown above.
 2. **Schedule Pipelines**: Schedule these pipelines to run at appropriate intervals.
    - Set up triggers in Data Factory to run the pipelines on a schedule that aligns with your data freshness requirements.
    - Consider the frequency of data updates and the latency that is acceptable for your use case.

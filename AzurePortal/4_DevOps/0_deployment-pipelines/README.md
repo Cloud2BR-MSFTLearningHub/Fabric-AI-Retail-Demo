@@ -45,7 +45,7 @@ Last updated: 2025-10-09
 ## Overview
 
 > [!Note]
-> `Ownership and Deployment`: In Microsoft Fabric, only the owner of an artifact can deploy it. Non-owner admins do not have the permissions to deploy artifacts. You can create a service principal to act like an owner, allowing it to deploy artifacts on behalf of the actual owner. This ensures that deployment tasks can be automated and managed efficiently without compromising security. <br/> <br/>
+> `Ownership and Deployment`: Permissions vary by item type and tenant settings. For example, dataflow deployment requires the item owner, while semantic model ownership requirements depend on the tenant setting. Check the [deployment permission matrix](https://learn.microsoft.com/en-us/fabric/cicd/deployment-pipelines/understand-the-deployment-process) and supported automation identity before deployment. <br/> <br/>
 > `Deployment Rules for Notebooks and Pipelines`: You can add `deployment rules` for notebooks and pipelines in Microsoft Fabric. Deployment rules `can be configured to manage different stages (development, test, production)` and to change content settings during deployment. For notebooks, you can set rules to specify the default lakehouse, which helps avoid manual changes to source and destination references post-deployment.
 
 Process Overview:
@@ -53,7 +53,7 @@ Process Overview:
 1. **Pipeline Structure**: You define the deployment pipeline structure, which typically includes stages like development, test, and production. Each stage can have its own workspace.
 2. **Adding Content**: Content can be added to a pipeline stage by assigning a workspace or deploying content from one stage to another. When you deploy content, Microsoft Fabric copies the metadata, reports, dashboards, and semantic models to the target stage.
 3. **Content Cloning**: During deployment, the content from the source stage is cloned to the target stage. This includes the structure and semantic models but `not the actual data` within the tables. This means that while the structure and connections are maintained, the data itself needs to be refreshed or reloaded in the new stage.
-4. **Autobinding**: Microsoft Fabric tries to maintain connections between items during deployment. For example, if a report is connected to a semantic model, this connection is preserved in the target stage.
+4. **Autobinding**: Some item relationships are rebound automatically, subject to item-specific limitations. Direct Lake semantic models require explicit target-stage binding rules; see [deployment considerations](https://learn.microsoft.com/en-us/fabric/cicd/deployment-pipelines/understand-the-deployment-process).
 
 > [!IMPORTANT]
 > `Specifics for Lakehouse:` For lakehouses, the deployment process typically `includes the structure and metadata but not the actual data tables`. This is why you might see the structure and semantic models deployed, but the tables themselves need to be manually refreshed or reloaded in the target environment.<br/> <br/>
@@ -61,24 +61,7 @@ Process Overview:
 
 ## Demo 
 
-> Deployment pipelines actually move between stages (e.g Dev → Test → Prod), and what they leave behind:
-
-| **Item Type**               | **Deployed**                                                                 | **Not Deployed**                                  | **Technical Notes & Background** |
-|----------------------------|------------------------------------------------------------------------------|---------------------------------------------------|----------------------------------|
-| **Reports (.pbix)**        | Report structure, visuals, filters, layout                                  | Cached data in visuals (requires refresh)         | PBIX files are deployed as metadata. Data visuals will show stale or blank until semantic model is refreshed in target stage. |
-| **Dashboards**             | Dashboard layout, tiles, links                                               | Live data behind tiles                            | Tiles linked to reports or semantic models require those sources to be refreshed separately. |
-| **Semantic Models**        | Model schema, tables, relationships, measures, DAX expressions               | Imported or cached data                           | Semantic models are deployed without data. You must trigger a refresh post-deployment to populate tables. |
-| **Dataflows Gen2**         | Power Query M scripts, transformations, source definitions                   | Output tables or files                            | Dataflows are metadata-only. They define how data is ingested but do not carry the ingested data itself. |
-| **Notebooks**              | Notebook content, markdown, code cells                                       | Execution outputs, charts, dataframes             | Notebooks are deployed as-is. Any outputs (e.g., charts, tables) must be re-executed in the target environment. |
-| **Lakehouse**              | Table definitions, folder structure, metadata                                | Parquet/CSV files, actual data                    | Lakehouse metadata is deployed, but files stored in OneLake are not copied. Use shortcuts or external pipelines for data movement. |
-| **Warehouse**              | Table schema, column definitions, relationships                              | Table rows and data                               | Warehouses are metadata-only in deployment. You need separate ETL or data movement to populate tables. |
-| **Spark Job Definitions**  | Job configuration, code, parameters                                           | Execution logs, output datasets                   | Spark jobs are deployed as code artifacts. Outputs must be regenerated in the target stage. |
-| **Machine Learning Models**| Training configuration, metadata, experiment setup                           | Trained weights (unless embedded)                 | If models are stored externally (e.g., Azure ML), only references are deployed. Embedded models may carry weights. |
-| **Event Streams**          | Stream schema, input/output definitions, transformations                     | Live streaming data                               | Event stream definitions are deployed, but no data is transferred. You must reconnect sources in target stage. |
-| **KQL Databases**          | Table schema, KQL queries, dashboards                                        | Query results, ingested data                      | KQL metadata is deployed. Data ingestion must be reconfigured or re-triggered in the target stage. |
-| **SQL/Cosmos Databases**   | Connection metadata, linked service definitions                              | Actual database content                           | Connections are deployed, but no data is moved. You must ensure target DB access and sync separately. |
-| **Paginated Reports**      | Report layout, RDL file, parameters                                           | Cached data, query results                        | Paginated reports are metadata-only. They require semantic model refresh or DB connectivity in target stage. |
-| **Org Apps**               | App structure, navigation, linked content                                    | Underlying data in linked items                   | Apps are wrappers. They deploy links to items, not the data itself. All linked content must be refreshed independently. |
+> Deployment behavior varies by item type. Consult the current [supported items and deployment behavior](https://learn.microsoft.com/en-us/fabric/cicd/deployment-pipelines/understand-the-deployment-process), and verify target connections, credentials, data, and permissions rather than assuming an item or its data was copied.
 
 ### Create a Workspace
 
@@ -201,15 +184,15 @@ Process Overview:
 
 | **Type of Refresh**       | **Description**                                                                                                                                                                                                                     | **Details**                                                                                                                                                                                                                       |
 |---------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Scheduled Refresh**     | Automatically refreshes data at specified intervals to keep it up-to-date. This allows you to automatically refresh the data at specified intervals, ensuring that the data in the new stage is always up-to-date.                                                                                                                                                          | - Can be configured to run multiple times a day.<br>- Ensures data in the new stage is always current.                                                                                                                             |
+| **Scheduled Refresh**     | Refreshes data on a configured schedule. | Monitor failures and latency; a schedule does not guarantee continuously current data. |
 | **On-Demand Refresh**     | Allows immediate data refresh, triggered manually or programmatically.                                                                                                                                                              | - Can be done through workspace list or lineage views.<br>- Can be triggered via a pipeline containing a dataflow activity.                                                                                                        |
-| **Incremental Refresh**   | Refreshes only the data that has changed since the last refresh, improving efficiency. Click [here to understand more about incremental refresh](https://github.com/brown9804/MicrosoftCloudEssentialsHub/blob/main/0_Azure/2_AzureAnalytics/0_Fabric/demos/11_PBi_IncreRefresh.md)                                                                                                                                       | - **Evaluate Changes**: Checks for changes in the data source based on a DateTime column.<br>- **Retrieve Data**: Only changed data is retrieved and loaded.<br>- **Replace Data**: Updated data is processed and replaced.       |
+| **Incremental Refresh**   | Refreshes configured periods or partitions rather than automatically detecting every changed row. | Configure and validate the policy for the particular item and source; account for historical changes and deletes. |
 
 Steps to Set Up Incremental Refresh:
 1. **Create or Open a Dataflow**: Start by creating a new Dataflow Gen2 or opening an existing one.
 2. **Configure the Query**: Ensure your query includes a DateTime column that can be used to filter the data.
 3. **Enable Incremental Refresh**: Right-click the query and select Incremental Refresh. Configure the settings, such as the DateTime column and the time range for data extraction.
-4. **Publish the Dataflow**: Once configured, publish the dataflow. The dataflow will then automatically refresh the data incrementally based on the settings.
+4. **Publish and refresh the Dataflow**: Publish the dataflow, configure an appropriate schedule or trigger, and monitor refresh results.
 
 <!-- START BADGE -->
 <div align="center">

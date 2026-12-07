@@ -18,9 +18,9 @@ Last updated: 2025-10-09
 - [Connect to an existing Model Context Protocol (MCP) server](https://learn.microsoft.com/en-us/microsoft-copilot-studio/mcp-add-existing-server-to-agent) - MCP
 - [Connecting an Agent in Copilot Studio to an MCP Server](https://techcommunity.microsoft.com/blog/microsoft365copilotblog/connecting-an-agent-in-copilot-studio-to-an-mcp-server/4448362) - blog 
 - [Connect AI Agents to Fabric API for GraphQL with a local Model Context Protocol (MCP) server](https://learn.microsoft.com/en-us/fabric/data-engineering/api-graphql-local-model-context-protocol)
-- [Fabric data agent concepts (preview)](https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent)
-- [How to create a Fabric data agent (preview)](https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent)
-- [Fabric data agent example with the AdventureWorks dataset (preview)](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-scenario): `This example sets up a Fabric data agent to enable conversational AI over enterprise data`. It connects to a lakehouse with the AdventureWorks dataset and allows users to ask natural language questions. The agent interprets queries, accesses data from sources like warehouses, semantic models, and KQL databases, and returns insights. It simplifies data interaction without requiring code or SQL.
+- [Fabric data agent concepts](https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent)
+- [How to create a Fabric data agent](https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent)
+- [Fabric data agent example with the AdventureWorks dataset](https://learn.microsoft.com/en-us/fabric/data-science/data-agent-scenario): An example of conversational questions over enterprise data. Validate answers and generated queries.
 
 </details>
 
@@ -38,7 +38,7 @@ Last updated: 2025-10-09
 
 ## Prepare your data
 
-> [Medallion Architecture](./0_Medallion_Arch/): Explore the structured approach to data management.
+> [Medallion Architecture](./1_MedallionArch/): Explore the structured approach to data management.
 
  <div align="center">
    <img src="https://github.com/user-attachments/assets/2c5141ea-4f3a-4054-b8bd-313efde24ff0" alt="Centered Image" style="border: 2px solid #4CAF50; border-radius: 2px; padding: 2px; width: 900px; height: auto;"/>
@@ -54,16 +54,14 @@ Click [here to read more about Azure Databricks + Fabric](https://github.com/Mic
 
 ## What's Data Agent?
 
-> AI skills in Microsoft Fabric enable users to `create conversational AI experiences that answer questions about data stored
-> in lakehouses, warehouses, Power BI semantic models, and KQL databases`. These skills make data insights accessible and
-> actionable, allowing users to `interact with data naturally and receive relevant answers without needing technical expertise`.
+> Fabric data agents enable conversational questions over supported data sources. Responses can be incorrect, so validate important answers and generated queries against trusted business definitions.
 > You can create custom Q&A systems using generative AI, guiding the AI with instructions and examples to ensure it understands your organization's context and data.
 
 Key Features:
 
 - Customizable Q&A Systems: Tailor the AI to answer specific questions relevant to your organization.
 - Generative AI: Leverage advanced AI to interact with your data, enhancing data-driven decision-making.
-- Ease of Use: Once set up, users can simply ask questions and get accurate answers without needing deep technical knowledge.
+- Ease of Use: Once set up, users can ask natural-language questions and review the resulting answers and queries.
 
 E.g: 
 
@@ -78,14 +76,14 @@ E.g:
  
     <https://github.com/user-attachments/assets/f0df6fb9-e139-4c97-9b68-a6ea05eb6584>
 
-3. **F2 Fabric capacity or higher**: Ensure you have the appropriate Fabric capacity.
+3. **Paid F2 or higher Fabric capacity**, or an eligible P1 or higher Power BI Premium capacity with Fabric enabled. Check the [current prerequisites](https://learn.microsoft.com/en-us/fabric/data-science/concept-data-agent) for tenant settings and supported capacity configurations.
 4. **Workspace configured with Fabric Capacity**:
 
     <img width="200" height="300" alt="image" src="https://github.com/user-attachments/assets/7fbfb16d-a32a-4540-bd03-e6b3c0412a5b">
 
     <img width="700" height="300" alt="image" src="https://github.com/user-attachments/assets/1cb31d49-6138-4c95-835a-a61ccb08661b">
 
-5. At least one of these: A warehouse, a lakehouse, one or more Power BI semantic models, or a KQL database with data.
+5. At least one supported, populated data source and the required read access. Check the current source list and limitations in the prerequisites.
       
 </details>
 
